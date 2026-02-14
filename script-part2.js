@@ -49,6 +49,58 @@ class SoundFX {
       setTimeout(() => this.playTone(f, "sawtooth", 0.3, 0.1), i * 150)
     );
   }
+  
+  static bgNode = null;
+  static musicActive = false;
+
+  static startMusic() {
+    if (this.musicActive) return;
+    this.init();
+    this.musicActive = true;
+
+    const master = this.ctx.createGain();
+    master.gain.setValueAtTime(0.05, this.ctx.currentTime);
+    master.connect(this.ctx.destination);
+
+    // Deep Drone
+    const osc1 = this.ctx.createOscillator();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(40, this.ctx.currentTime);
+    const g1 = this.ctx.createGain();
+    g1.gain.setValueAtTime(0.2, this.ctx.currentTime);
+    osc1.connect(g1);
+    g1.connect(master);
+    osc1.start();
+
+    // Chilled Melody (Minor pentatonic-ish)
+    const notes = [130.81, 146.83, 155.56, 174.61, 196.00];
+    const playNote = () => {
+      if (!this.musicActive) return;
+      const freq = notes[Math.floor(Math.random() * notes.length)];
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      g.gain.setValueAtTime(0.1, this.ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 4);
+      osc.connect(g);
+      g.connect(master);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 4);
+      setTimeout(playNote, 2000 + Math.random() * 3000);
+    };
+    playNote();
+    
+    this.bgNode = { stop: () => {
+      this.musicActive = false;
+      osc1.stop();
+    }};
+  }
+
+  static stopMusic() {
+    if (this.bgNode) this.bgNode.stop();
+    this.musicActive = false;
+  }
 }
 
 class Particle {

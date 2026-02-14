@@ -33,7 +33,7 @@ class Renderer {
       Math.min(canvas.width / gameW, canvas.height / gameH) * 0.95;
     const finalScale = scale * screenScale;
     const offsetX = (canvas.width - gameW * screenScale) / 2;
-    const offsetY = (canvas.height - gameH * screenScale) / 2;
+    const offsetY = ((canvas.height - gameH * screenScale) / 2) + 30; // Increased offset
 
     ctx.translate(offsetX, offsetY);
     ctx.scale(finalScale, finalScale);
@@ -67,12 +67,18 @@ class Renderer {
       });
     if (engine.state === "PLAY") {
       const curSprite = Sprites.get("CURSOR");
-      if (Math.floor(Date.now() / 200) % 2 === 0)
+      if (Math.floor(Date.now() / 200) % 2 === 0) {
+        // Dynamic cursor: follow moving block
+        const target = engine.getBlockAt(engine.cursor.x, engine.cursor.y);
+        const cx = target ? target.x : engine.cursor.x;
+        const cy = target ? target.y : engine.cursor.y;
+
         ctx.drawImage(
           curSprite,
-          engine.cursor.x * tileSize,
-          engine.cursor.y * tileSize
+          cx * tileSize,
+          cy * tileSize
         );
+      }
     }
     ctx.restore();
     this.drawHUD();
@@ -117,13 +123,13 @@ class Renderer {
     const infoBtnX = canvas.width / 2 - 60;
     const infoBtnWidth = 120;
     const infoBtnHeight = 40;
-    
+
     ctx.fillStyle = "#2a4a8a";
     ctx.fillRect(infoBtnX, infoBtnY, infoBtnWidth, infoBtnHeight);
     ctx.strokeStyle = "#4a7aca";
     ctx.lineWidth = 2;
     ctx.strokeRect(infoBtnX, infoBtnY, infoBtnWidth, infoBtnHeight);
-    
+
     ctx.fillStyle = "#cafaff";
     ctx.font = '14px "Press Start 2P"';
     ctx.fillText("ℹ️ INFO", canvas.width / 2, infoBtnY + infoBtnHeight / 2);
@@ -191,6 +197,13 @@ class Renderer {
     ctx.fillStyle = "#0FF";
     ctx.shadowColor = "#0FF";
     ctx.fillText(sub, this.canvas.width / 2, this.canvas.height / 2 + 40);
+
+    if (eng.state === "LEVEL_DONE" || eng.state === "GAMEOVER") {
+      ctx.font = '10px "Press Start 2P"';
+      ctx.fillStyle = "#FF0";
+      ctx.fillText("PRESS S TO SHARE SCORE", this.canvas.width / 2, this.canvas.height / 2 + 80);
+    }
+
     ctx.shadowBlur = 0;
   }
 }

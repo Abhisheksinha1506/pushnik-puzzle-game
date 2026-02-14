@@ -77,7 +77,28 @@ class Engine {
     this.unlocked = parseInt(localStorage.getItem("puzznic_unlock") || "1");
     this.timeLeft = 0;
     this.selectedLvlIdx = 0;
+    this.selectedLvlIdx = 0;
     this.shakeTimer = 0;
+    this.playerName = localStorage.getItem("puzznic_name") || "PLAYER 1";
+  }
+
+  static getLeaderboard() {
+    return JSON.parse(localStorage.getItem("puzznic_leaders") || "[]");
+  }
+
+  static saveScore(name, score) {
+    let leaders = Engine.getLeaderboard();
+    leaders.push({ name, score, date: new Date().toLocaleDateString() });
+    leaders.sort((a, b) => b.score - a.score);
+    leaders = leaders.slice(0, 5);
+    localStorage.setItem("puzznic_leaders", JSON.stringify(leaders));
+  }
+
+  shareScore() {
+    const text = `🎮 PUSHNIK CHALLENGE! 🎮\nI just scored ${this.score} points on Level ${this.currentLevelIdx + 1}! \nCan you beat me? #PushnikGame`;
+    navigator.clipboard.writeText(text).then(() => {
+      alert("CHALLENGE COPIED TO CLIPBOARD!");
+    });
   }
 
   loadLevel(idx) {
@@ -244,6 +265,7 @@ class Engine {
         this.highScore = this.score;
         localStorage.setItem("puzznic_hi", this.highScore);
       }
+      Engine.saveScore(this.playerName, this.score);
       if (
         this.currentLevelIdx + 1 >= this.unlocked &&
         this.currentLevelIdx + 1 < LEVELS.length
@@ -271,6 +293,15 @@ class Engine {
     } else if (this.state === "PLAY") {
       let nx = this.cursor.x + dx;
       let ny = this.cursor.y + dy;
+
+      const wall = this.getBlockAt(nx, ny);
+      if (wall && wall.isWall) {
+        // Prevent moving into walls
+        SoundFX.push(); // Use push sound as a "thud"
+        this.shakeTimer = 2;
+        return;
+      }
+
       if (nx >= 0 && nx < CONFIG.gridWidth) this.cursor.x = nx;
       if (ny >= 0 && ny < CONFIG.gridHeight) this.cursor.y = ny;
       SoundFX.move();

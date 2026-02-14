@@ -15,14 +15,17 @@ window.Game = {
   startGame: () => {
     document.getElementById("start-screen").classList.add("hidden");
     SoundFX.init();
+    SoundFX.startMusic();
     Sprites.init();
     engine.loadLevel(0);
     requestAnimationFrame(loop);
     document.body.style.cursor = "none";
+    document.getElementById("in-game-ui").classList.remove("hidden");
   },
   openLevelSelect: () => {
     document.getElementById("start-screen").classList.add("hidden");
     SoundFX.init();
+    SoundFX.startMusic();
     Sprites.init();
     engine.state = "LEVEL_SELECT";
     engine.selectedLvlIdx = 0;
@@ -43,9 +46,12 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (engine.state === "PLAY" || engine.state === "LEVEL_SELECT") {
       document.getElementById("start-screen").classList.remove("hidden");
+      document.getElementById("in-game-ui").classList.add("hidden");
       engine.state = "MENU";
       document.body.style.cursor = "auto";
       SoundFX.move();
+      SoundFX.stopMusic();
+      updateLeaderboard();
     }
     return;
   }
@@ -79,6 +85,10 @@ window.addEventListener("keydown", (e) => {
       case "r":
       case "R":
         engine.restart();
+        break;
+      case "s":
+      case "S":
+        engine.shareScore();
         break;
     }
   } else if (engine.state === "LEVEL_SELECT") {
@@ -126,25 +136,48 @@ canvas.addEventListener("click", (e) => {
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
+
     const cols = 4;
     const cellSize = 60;
     const gap = 20;
     const startX = (canvas.width - (cols * cellSize + (cols - 1) * gap)) / 2;
     const startY =
       (canvas.height - Math.ceil(LEVELS.length / cols) * (cellSize + gap)) / 2;
-    
+
     // Check if info button was clicked
     const infoBtnY = startY + Math.ceil(LEVELS.length / cols) * (cellSize + gap) + 40;
     const infoBtnX = canvas.width / 2 - 60;
     const infoBtnWidth = 120;
     const infoBtnHeight = 40;
-    
+
     if (x >= infoBtnX && x <= infoBtnX + infoBtnWidth &&
-        y >= infoBtnY && y <= infoBtnY + infoBtnHeight) {
+      y >= infoBtnY && y <= infoBtnY + infoBtnHeight) {
       Game.showInfo();
     }
   }
 });
 
 renderer.resize();
+
+function updateLeaderboard() {
+  const list = document.getElementById("leaderboard-list");
+  const leaders = Engine.getLeaderboard();
+  if (leaders.length === 0) {
+    list.innerHTML = "<div>NO SCORES YET</div>";
+    return;
+  }
+  list.innerHTML = leaders.map(l => `
+    <div class="leader-item">
+      <span>${l.name}</span>
+      <span>${l.score}</span>
+    </div>
+  `).join("");
+}
+
+// Prompt for name on load if not set
+if (!localStorage.getItem("puzznic_name")) {
+  const name = prompt("WELCOME TO PUSHNIK!\nENTER YOUR NAME:", "PLAYER 1");
+  if (name) localStorage.setItem("puzznic_name", name);
+}
+
+updateLeaderboard();

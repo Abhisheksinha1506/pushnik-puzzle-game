@@ -18,25 +18,43 @@
         <div id="crt-barrel-shader"></div>
 
         <div id="ui-layer">
+          <div id="in-game-ui" class="hidden">
+            <button class="help-toggle" onclick="Game.showInfo()">?</button>
+          </div>
           <div id="start-screen" class="menu-screen">
-            <h1>PUSHNIK</h1>
-
-            <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 25px;">
-              <div style="width:24px;height:24px;background:#e00018;border:2px solid #000; box-shadow: inset 2px 2px #fff;"></div>
-              <div style="width:24px;height:24px;background:#0058f8;border:2px solid #000; box-shadow: inset 2px 2px #fff;"></div>
-              <div style="width:24px;height:24px;background:#00e818;border:2px solid #000; box-shadow: inset 2px 2px #fff;"></div>
+            <div class="glitch-wrapper">
+              <h1 class="glitch" data-text="PUSHNIK">PUSHNIK</h1>
             </div>
 
-            <button class="btn btn-primary" onclick="Game.startGame()">START GAME</button>
-            <button class="btn" onclick="Game.openLevelSelect()">LEVEL SELECT</button>
-            <button class="btn info-btn" onclick="Game.showInfo()">ℹ️ INFO</button>
+            <div id="intro-text" class="info-section">
+              <p>Match colors. Push blocks. Master gravity.</p>
+            </div>
+
+            <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 20px;">
+              <div class="block-preview red"></div>
+              <div class="block-preview blue"></div>
+              <div class="block-preview green"></div>
+            </div>
+
+            <div class="menu-buttons">
+              <button class="btn btn-primary" onclick="Game.startGame()">START GAME</button>
+              <button class="btn" onclick="Game.openLevelSelect()">LEVEL SELECT</button>
+            </div>
+
+            <div class="leaderboard-section">
+              <h3>🏆 TOP SCORES</h3>
+              <div id="leaderboard-list">
+                <div class="loading">SYNCING...</div>
+              </div>
+            </div>
 
             <div class="instructions">
-              <div><span class="key">ARROWS</span> MOVE CURSOR</div>
+              <div><span class="key">🕹️ ⬆️⬇️⬅️➡️</span> MOVE CURSOR</div>
               <div><span class="key">A / Q</span> PUSH LEFT</div>
               <div><span class="key">D / E</span> PUSH RIGHT</div>
               <div><span class="key">R</span> RESET LEVEL</div>
               <div><span class="key">ESC</span> BACK TO MENU</div>
+              <div><span class="key">S</span> SHARE SCORE</div>
             </div>
           </div>
         </div>
@@ -50,7 +68,8 @@
       <h2>HOW TO PLAY PUSHNIK</h2>
       <div class="info-section">
         <h3>🎯 OBJECTIVE</h3>
-        <p>Match adjacent blocks of the same color to clear them from the board. Clear all blocks to complete each level!</p>
+        <p>Match adjacent blocks of the same color to clear them from the board. Clear all blocks to complete each
+          level!</p>
       </div>
       <div class="info-section">
         <h3>🎮 CONTROLS</h3>
