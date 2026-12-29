@@ -2,6 +2,9 @@
 
 A modular web application built with multiple JavaScript components.
 
+
+![square Architecture](docs/architecture.svg)
+
 ## Features
 
 - **Modular Architecture** - JavaScript split into 5 organized parts
