@@ -1,8 +1,8 @@
-# Square Project ⬜
+# PUSHNIK — Puzzle Game
 
 A modular web application built with multiple JavaScript components.
 
-![square Architecture](docs/architecture.svg)
+![pushnik-puzzle-game Architecture](docs/architecture.svg)
 
 <details>
 <summary>Technical Architecture &amp; Audit Flowchart (Mermaid)</summary>
